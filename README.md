@@ -1,6 +1,6 @@
 # ReFlex website
 
-Source of the ReFlex project page: <https://reflex-prover.github.io/reflex-website/>
+Source of the ReFlex project page: <https://reflex-prover.github.io/>
 
 **Paper:** *ReFlex: Verifying Real-World Distributed Systems in Rust through Refinement*
 Zihao Zhang, Zeyu Yang, Omar Chowdhury, Tianyin Xu, Shuai Mu.

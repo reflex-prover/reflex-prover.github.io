@@ -9,6 +9,9 @@
   <meta property="og:title" content="ReFlex: Verify real-world distributed systems, fast and cheap">
   <meta property="og:description" content="ReFlex lets AI agents formally verify real-world distributed systems in Rust without rewriting them. Six systems verified, 48 bugs found.">
   <meta name="color-scheme" content="light">
+  <link rel="icon" href="assets/icon/favicon.ico?v=2" sizes="32x32">
+  <link rel="icon" type="image/png" href="assets/icon/icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="assets/vendor/asciinema-player/asciinema-player.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -157,19 +160,34 @@
     .stat .what { margin-top: 14px; font-size: 19px; font-weight: 600; line-height: 1.3; }
     .stat .detail { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
 
-    .proven {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 6px 22px;
-      margin: 64px 0 0;
-      padding-top: 22px;
-      border-top: 1px solid var(--rule);
-      font-size: 17px;
-      color: var(--muted);
+    .results-intro { margin: 18px 0 0; max-width: 40em; font-size: 19px; color: var(--ink-2); }
+    .systems {
+      list-style: none; padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px 36px;
+      margin: 52px 0 0;
     }
-    .proven a { color: var(--ink); white-space: nowrap; }
-    .proven a:hover { color: var(--accent); }
+    .sys { border-top: 2px solid var(--ink); padding-top: 18px; min-width: 0; }
+    .sys p { margin: 0; }
+    .sys-domain {
+      font-family: var(--mono); font-size: 12.5px; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+    }
+    .sys h3 { margin: 6px 0 0; font-size: 26px; font-weight: 600; line-height: 1.2; }
+    .sys h3 a { color: var(--ink); text-decoration: none; }
+    .sys h3 a:hover { color: var(--accent); }
+    .sys-what { margin-top: 6px !important; font-size: 16.5px; line-height: 1.45; color: var(--ink-2); }
+    .sys-proved, .sys-bugs { margin-top: 14px !important; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+    .sys-proved .lbl, .sys-bugs .lbl {
+      display: block; margin-bottom: 2px;
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    }
+    .sys-bugs .n { font-weight: 600; color: var(--ink); }
+    .sys-bugs a { color: var(--ink); }
+    .sys-bugs a:hover { color: var(--accent); }
+    .sys-meta { margin-top: 14px !important; font-size: 14px; color: var(--muted); }
+    .systems + .results { margin-top: 80px; padding-top: 8px; }
 
     /* ---------- Demo terminal ---------- */
     .demo { margin: 48px 0 0; }
@@ -217,22 +235,9 @@
     }
     .demo figcaption { margin-top: 14px; font-size: 15px; color: var(--muted); max-width: 860px; }
     .demo-intro { margin: 18px 0 0; max-width: 40em; font-size: 19px; color: var(--ink-2); }
-    .demo-intro code, .demo-facts code { font-family: var(--mono); font-size: 0.84em; }
-    .demo-facts {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 32px;
-      max-width: 860px;
-      margin: 44px 0 0;
-    }
-    .demo-facts div { border-top: 1px solid var(--rule); padding-top: 16px; }
-    .demo-facts dt {
-      font-family: var(--mono); font-size: 12.5px; font-weight: 500;
-      letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
-    }
-    .demo-facts dd { margin: 8px 0 0; font-size: 16.5px; line-height: 1.5; color: var(--ink-2); }
-    .demo-facts a { color: var(--ink); }
-    .demo-facts a:hover { color: var(--accent); }
+    .demo-intro code { font-family: var(--mono); font-size: 0.84em; }
+    .demo-intro a { color: var(--ink); }
+    .demo-intro a:hover { color: var(--accent); }
 
     /* ---------- Team ---------- */
     .team {
@@ -322,8 +327,8 @@
 
     @media (max-width: 900px) {
       .results { grid-template-columns: repeat(2, 1fr); gap: 40px 32px; }
+      .systems { grid-template-columns: repeat(2, 1fr); gap: 40px 28px; }
       .team { grid-template-columns: repeat(2, 1fr); gap: 28px 24px; }
-      .demo-facts { grid-template-columns: 1fr; gap: 20px; }
     }
     @media (max-width: 600px) {
       body { font-size: 18px; }
@@ -336,8 +341,8 @@
       .results { grid-template-columns: 1fr; gap: 32px; }
       .term-player { padding: 10px 8px 12px; }
       .term-bar { padding: 12px 14px; }
-      .proven { gap: 6px 18px; }
-      .proven .label { flex-basis: 100%; }
+      .systems { grid-template-columns: 1fr; gap: 36px; margin-top: 40px; }
+      .systems + .results { margin-top: 56px; }
     }
   </style>
 </head>
@@ -366,8 +371,7 @@
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></svg>
         View on GitHub
       </a>
-      <!-- TODO: replace href="#paper" with the arXiv URL once the paper has an ID. -->
-      <a class="btn" href="#paper">
+      <a class="btn" href="assets/paper/reflex.pdf">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6.5 8.5h4M6.5 11h4"/></svg>
         Read the paper
       </a>
@@ -379,7 +383,60 @@
   <section id="results">
     <div class="wrap">
       <p class="kicker">Results</p>
-      <h2>Six real-world distributed systems, verified.</h2>
+      <h2>Six widely used distributed systems.</h2>
+
+      <p class="results-intro">For each system, ReFlex proves that a core component of the existing Rust code refines a formal spec, so the code keeps every safety property proved of that spec.</p>
+
+      <ol class="systems">
+        <li class="sys">
+          <p class="sys-domain">Consensus</p>
+          <h3><a href="https://github.com/tikv/raft-rs">raft-rs</a></h3>
+          <p class="sys-what">The Raft library used by TiKV, the storage layer of TiDB.</p>
+          <p class="sys-proved"><span class="lbl">Proved</span> Its Raft core refines Ongaro’s TLA+ spec of Raft, extended with ReadIndex and membership changes.</p>
+          <p class="sys-bugs"><span class="lbl">Example bug</span> A leader that had lost its leadership could still confirm a read and return stale data (<a href="https://github.com/tikv/raft-rs/issues/600">#600</a>).</p>
+          <p class="sys-meta">Verified in 19 hours; 8 bugs found.</p>
+        </li>
+        <li class="sys">
+          <p class="sys-domain">Consensus</p>
+          <h3><a href="https://github.com/databendlabs/openraft">OpenRaft</a></h3>
+          <p class="sys-what">A Raft library providing consensus for Databend, CnosDB, Hiqlite and others.</p>
+          <p class="sys-proved"><span class="lbl">Proved</span> Its Raft core refines Ongaro’s TLA+ spec of Raft, extended with ReadIndex and membership changes.</p>
+          <p class="sys-bugs"><span class="lbl">Example bug</span> A stale replication stream could make a follower commit and apply an entry the other replicas had overwritten (<a href="https://github.com/databendlabs/openraft/issues/2245">#2245</a>).</p>
+          <p class="sys-meta">Verified in 29 hours; 5 bugs found.</p>
+        </li>
+        <li class="sys">
+          <p class="sys-domain">Transactions</p>
+          <h3><a href="https://github.com/tikv/tikv">TiKV</a></h3>
+          <p class="sys-what">The distributed key-value store behind TiDB.</p>
+          <p class="sys-proved"><span class="lbl">Proved</span> Its transaction layer refines a transaction model based on Percolator.</p>
+          <p class="sys-bugs"><span class="lbl">Example bug</span> A pessimistic transaction could commit at a timestamp below a version it had already seen, so its own update was hidden.</p>
+          <p class="sys-meta">Verified in 42 hours; 5 bugs found.</p>
+        </li>
+        <li class="sys">
+          <p class="sys-domain">Networking</p>
+          <h3><a href="https://github.com/smoltcp-rs/smoltcp">smoltcp</a></h3>
+          <p class="sys-what">A TCP/IP stack in Rust that about 4,800 public GitHub repositories depend on.</p>
+          <p class="sys-proved"><span class="lbl">Proved</span> Its TCP implementation refines a spec built from the TCP standard, RFC 9293.</p>
+          <p class="sys-bugs"><span class="lbl">Example bug</span> After a failed fast retransmission, a keep-alive could send a byte that corrupted the peer’s data (<a href="https://github.com/smoltcp-rs/smoltcp/pull/1216">#1216</a>).</p>
+          <p class="sys-meta">Verified in 8 hours; 14 bugs found.</p>
+        </li>
+        <li class="sys">
+          <p class="sys-domain">Peer-to-peer</p>
+          <h3><a href="https://github.com/libp2p/rust-libp2p">rust-libp2p</a></h3>
+          <p class="sys-what">The Rust implementation of libp2p, the peer-to-peer networking stack. We verified its Kademlia DHT.</p>
+          <p class="sys-proved"><span class="lbl">Proved</span> Its Kademlia core refines a spec built from the Kademlia paper and the libp2p documentation.</p>
+          <p class="sys-bugs"><span class="lbl">Example bug</span> A lookup could wait out a 10-second timeout for a reply that had already arrived. With the fix, cold-start lookups take 0.4 s instead of 10.9 s.</p>
+          <p class="sys-meta">Verified in 20 hours; 15 bugs found.</p>
+        </li>
+        <li class="sys">
+          <p class="sys-domain">Dataflow</p>
+          <h3><a href="https://github.com/TimelyDataflow/timely-dataflow">Timely Dataflow</a></h3>
+          <p class="sys-what">A Rust dataflow engine based on Naiad’s timely dataflow model.</p>
+          <p class="sys-proved"><span class="lbl">Proved</span> Its progress tracker refines a spec drawn from an Isabelle model of Timely’s progress tracking.</p>
+          <p class="sys-bugs"><span class="lbl">The bug</span> Records sent with an empty capability set could stay buffered and never be delivered.</p>
+          <p class="sys-meta">Verified in 13 hours; 1 bug found.</p>
+        </li>
+      </ol>
 
       <div class="results">
         <div class="stat">
@@ -389,7 +446,7 @@
         </div>
         <div class="stat">
           <p class="big">1</p>
-          <p class="what">person, one Claude subscription</p>
+          <p class="what">Claude subscription</p>
           <p class="detail">verified all six systems, in 8 to 42 hours each.</p>
         </div>
         <div class="stat">
@@ -403,24 +460,14 @@
           <p class="detail">verbatim, and the verified systems perform comparably to the originals.</p>
         </div>
       </div>
-
-      <p class="proven">
-        <span class="label">Already proven on</span>
-        <a href="https://github.com/tikv/raft-rs">raft-rs</a>
-        <a href="https://github.com/databendlabs/openraft">OpenRaft</a>
-        <a href="https://github.com/tikv/tikv">TiKV</a>
-        <a href="https://github.com/smoltcp-rs/smoltcp">smoltcp</a>
-        <a href="https://github.com/libp2p/rust-libp2p">rust-libp2p</a>
-        <a href="https://github.com/TimelyDataflow/timely-dataflow">Timely Dataflow</a>
-      </p>
     </div>
   </section>
 
   <section id="demo">
     <div class="wrap">
       <p class="kicker">Demo</p>
-      <h2>Watch Claude find a real bug in OpenRaft.</h2>
-      <p class="demo-intro">We gave Claude Code OpenRaft at commit <code>49488dd5</code>, with ReFlex’s proof of the rest of the system in place, and asked it to verify one module: the replication stream. Verus rejected it. Claude traced the failure to a race in OpenRaft, fixed the code and proved the fix.</p>
+      <h2>Watch ReFlex find a real bug in OpenRaft.</h2>
+      <p class="demo-intro">We ran ReFlex with Claude Code on OpenRaft at commit <code>49488dd5</code>. With ReFlex’s proof of the rest of the system in place, we asked it to verify one module: the replication stream. Verus rejected the proof. ReFlex and Claude traced the failure to a real race in OpenRaft (<a href="https://github.com/databendlabs/openraft/issues/2245">#2245</a>) that could make a follower apply an entry the cluster had overwritten, then fixed the code and proved the fix.</p>
       <figure class="demo">
         <div class="term">
           <div class="term-bar" aria-hidden="true">
@@ -428,24 +475,10 @@
             <span class="term-title">~/reflex</span>
           </div>
           <div class="term-player" id="demo-player" role="img"
-               aria-label="Terminal recording: Claude Code verifies OpenRaft's replication stream with ReFlex. Verus rejects it (1 verified, 1 error). Claude finds that a stale stream can send a later term's commit with old entries, moves the commit read before the leader check, and the module verifies (2 verified, 0 errors)."></div>
+               aria-label="Terminal recording: ReFlex, running in Claude Code, verifies OpenRaft's replication stream. Verus rejects it (1 verified, 1 error). ReFlex and Claude find that a stale stream can send a later term's commit with old entries, moves the commit read before the leader check, and the module verifies (2 verified, 0 errors)."></div>
         </div>
-        <figcaption>A real Claude Code session, recorded unedited. Waits are fast-forwarded and everything else plays at 5×. The session took 21 minutes, most of it Verus checking the module twice. Before recording, we reverted our fix and removed the bug’s write-up from the repository, so Claude had to find the race on its own.</figcaption>
+        <figcaption>A real session of ReFlex with Claude Code, recorded unedited. Waits are fast-forwarded and everything else plays at 5×. The session took 21 minutes, most of it Verus checking the module twice. Before recording, we reverted our fix and removed the bug’s write-up from the repository, so ReFlex and Claude had to find the race on their own.</figcaption>
       </figure>
-      <dl class="demo-facts">
-        <div>
-          <dt>System</dt>
-          <dd><a href="https://github.com/databendlabs/openraft/tree/49488dd5b4d3024867dacd31cf5593b8e4c31aa6">OpenRaft</a>, a Raft library in Rust, at commit <code>49488dd5</code> (v0.10.0-alpha.36).</dd>
-        </div>
-        <div>
-          <dt>Proved</dt>
-          <dd>Election Safety, Log Matching, Leader Completeness and State Machine Safety, across crashes and restarts.</dd>
-        </div>
-        <div>
-          <dt>Bugs found</dt>
-          <dd>Five in OpenRaft. The one in this demo let a follower apply an entry the cluster had overwritten (<a href="https://github.com/databendlabs/openraft/issues/2245">#2245</a>).</dd>
-        </div>
-      </dl>
     </div>
   </section>
 
@@ -456,8 +489,20 @@
       <p class="team-intro">We have spent years building distributed systems and proving them correct.</p>
       <ul class="team">
         <li>
-          <img class="avatar" src="assets/team/shuai-mu.jpg" alt="Shuai Mu" width="400" height="400" loading="lazy">
-          <a class="name" href="https://mpaxos.com/">Shuai Mu</a>
+          <img class="avatar" src="assets/team/zihao-zhang.jpg" alt="Zihao Zhang" width="400" height="400" loading="lazy">
+          <a class="name" href="https://zhangzihao270.github.io/">Zihao Zhang</a>
+          <span class="role">Research Scientist</span>
+          <span class="org">Stony Brook University</span>
+        </li>
+        <li>
+          <img class="avatar" src="assets/team/zeyu-yang.jpg" alt="Zeyu Yang" width="400" height="400" loading="lazy">
+          <span class="name">Zeyu Yang</span>
+          <span class="role">PhD Student</span>
+          <span class="org">Stony Brook University</span>
+        </li>
+        <li>
+          <img class="avatar" src="assets/team/omar-chowdhury.jpg" alt="Omar Chowdhury" width="400" height="400" loading="lazy">
+          <a class="name" href="https://www3.cs.stonybrook.edu/~omar/">Omar Chowdhury</a>
           <span class="role">Associate Professor</span>
           <span class="org">Stony Brook University</span>
         </li>
@@ -468,21 +513,9 @@
           <span class="org">University of Illinois Urbana-Champaign</span>
         </li>
         <li>
-          <img class="avatar" src="assets/team/omar-chowdhury.jpg" alt="Omar Chowdhury" width="400" height="400" loading="lazy">
-          <a class="name" href="https://www3.cs.stonybrook.edu/~omar/">Omar Chowdhury</a>
+          <img class="avatar" src="assets/team/shuai-mu.jpg" alt="Shuai Mu" width="400" height="400" loading="lazy">
+          <a class="name" href="https://mpaxos.com/">Shuai Mu</a>
           <span class="role">Associate Professor</span>
-          <span class="org">Stony Brook University</span>
-        </li>
-        <li>
-          <img class="avatar" src="assets/team/zihao-zhang.jpg" alt="Zihao Zhang" width="400" height="400" loading="lazy">
-          <a class="name" href="https://zhangzihao270.github.io/">Zihao Zhang</a>
-          <span class="role">Research Scientist</span>
-          <span class="org">Stony Brook University</span>
-        </li>
-        <li>
-          <img class="avatar" src="assets/team/zeyu-yang.jpg" alt="Zeyu Yang" width="400" height="400" loading="lazy">
-          <span class="name">Zeyu Yang</span>
-          <span class="role">PhD Student</span>
           <span class="org">Stony Brook University</span>
         </li>
       </ul>
@@ -498,8 +531,7 @@
         <p class="authors">Zihao Zhang, Zeyu Yang, Omar Chowdhury, Tianyin Xu, Shuai Mu</p>
         <p class="venue">arXiv preprint, 2026</p>
         <div class="actions">
-          <!-- TODO: replace href="#" with the arXiv URL once the paper has an ID. -->
-          <a class="btn" href="#">
+          <a class="btn" href="assets/paper/reflex.pdf">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13M6.5 8.5h4M6.5 11h4"/></svg>
             PDF
           </a>
@@ -527,7 +559,7 @@
 
 <footer>
   <div class="wrap">
-    <span><span class="mark sc">ReFlex</span>Stony Brook University · University of Illinois Urbana-Champaign</span>
+    <span class="mark sc">ReFlex</span>
     <a href="https://github.com/reflex-prover/reflex">GitHub</a>
   </div>
 </footer>
